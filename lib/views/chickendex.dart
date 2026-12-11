@@ -1,3 +1,4 @@
+import 'package:chicken_thoughts_notifications/data/app_data.dart';
 import 'package:chicken_thoughts_notifications/data/holiday.dart';
 import 'package:chicken_thoughts_notifications/data/season.dart';
 import 'package:chicken_thoughts_notifications/data/vibrate.dart';
@@ -5,11 +6,13 @@ import 'package:chicken_thoughts_notifications/net/database_manager.dart';
 import 'package:chicken_thoughts_notifications/pages/chickendex_image_expanded.dart';
 import 'package:chicken_thoughts_notifications/views/chickendex/chickendex_holiday_view.dart';
 import 'package:chicken_thoughts_notifications/views/chickendex/chickendex_season_view.dart';
+import 'package:chicken_thoughts_notifications/widgets/chickendex_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:loading_indicator_m3e/loading_indicator_m3e.dart';
 
 class ChickendexView extends StatefulWidget {
-  const ChickendexView({super.key});
+  final AppData appData;
+  const ChickendexView(this.appData, {super.key});
 
   @override
   State<ChickendexView> createState() => _ChickendexViewState();
@@ -120,15 +123,23 @@ class _ChickendexViewState extends State<ChickendexView> {
                 )
               ];
             },
-            body: _currentPage < seasons.length ? ChickendexSeasonView(
-              key: ValueKey(_currentPage),
-              seasons[_currentPage],
-              seasons: seasons,
-              holidays: snapshot.data![1] as List<Holiday>,
-            ) : ChickendexHolidayView(
-              seasons: seasons,
-              holidays: snapshot.data![1] as List<Holiday>,
-            ),
+            body: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.appData.chickendexBannerImage != null) ChickendexBanner(widget.appData, (page) => setState(() { _currentPage = page; })),
+                Expanded(child:
+                  _currentPage < seasons.length ? ChickendexSeasonView(
+                    key: ValueKey(_currentPage),
+                    seasons[_currentPage],
+                    seasons: seasons,
+                    holidays: snapshot.data![1] as List<Holiday>,
+                  ) : ChickendexHolidayView(
+                    seasons: seasons,
+                    holidays: snapshot.data![1] as List<Holiday>,
+                  ),
+                )
+              ]
+            )
           );
         }
       ),

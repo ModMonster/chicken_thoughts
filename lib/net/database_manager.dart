@@ -276,7 +276,9 @@ class DatabaseManager {
       )).rows.first;
       appData = AppData(
         latestVersion: appInfo.data["latestVersion"],
-        minVersion: appInfo.data["minVersion"]
+        minVersion: appInfo.data["minVersion"],
+        chickendexBannerImage: appInfo.data["chickendexBannerImage"],
+        chickendexBannerOnTap: appInfo.data["chickendexBannerOnTap"]
       );
     } catch (e) {
       if (kDebugMode) print("Error fetching remote app data: $e\nSetting app to offline mode");

@@ -34,16 +34,17 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   DateTime? _lastCheckedForUpdate;
   bool _updateDialogShown = false;
   bool _mandatoryUpdateDialogShown = false;
+  AppData _appData = AppData.offline();
 
   Future<void> showUpdateDialog() async {
     // Only check for update once every 30 seconds
     if (_lastCheckedForUpdate != null && _lastCheckedForUpdate!.isAfter(DateTime.now().subtract(Duration(seconds: 30)))) return;
 
     // Check for updates and show update dialog if necessary
-    AppData appData = await DatabaseManager.getRemoteAppData();
+    _appData = await DatabaseManager.getRemoteAppData();
     _lastCheckedForUpdate = DateTime.now();
 
-    if (appData.offline) {
+    if (_appData.offline) {
       WidgetsBinding.instance.addPostFrameCallback((_) => Navigator.pushReplacementNamed(context, "/offline"));
     }
 
@@ -51,7 +52,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (kIsWeb) return;
 
     // App requires an update
-    if (appData.minVersion > versionCode && !_mandatoryUpdateDialogShown) {
+    if (_appData.minVersion > versionCode && !_mandatoryUpdateDialogShown) {
       updateAvailable = true;
       WidgetsBinding.instance.addPostFrameCallback((_) =>
         showDialog(context: context, barrierDismissible: false, builder: (context) {
@@ -64,7 +65,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     }
 
     // App can update
-    if (appData.latestVersion > versionCode) {
+    if (_appData.latestVersion > versionCode) {
       updateAvailable = true;
       if (!_updateDialogShown && Hive.box("settings").get("update_notifications", defaultValue: true)) {
         WidgetsBinding.instance.addPostFrameCallback((_) =>
@@ -213,7 +214,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           DailyView(chickenThought: snapshot.data!, currentPageNotifier: widget.currentPageNotifier),
           HistoryView(),
           StreakView(),
-          ChickendexView(),
+          ChickendexView(_appData),
         ];
     
         if (mobile) {
