@@ -28,54 +28,60 @@ class _ChickendexBannerState extends State<ChickendexBanner> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: AspectRatio(
-        aspectRatio: 1440/512,
-        child: FutureBuilder(
-          future: _future,
-          builder: (context, snapshot) {
-            if (!snapshot.hasData || snapshot.data == null) {
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Shimmer(
-                  child: Container(
-                    color: Theme.of(context).colorScheme.onInverseSurface,
-                  )
-                ),
-              );
-            }
-        
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Image.memory(
-                      snapshot.data!,
-                      fit: BoxFit.cover,
+      child: Align(
+        alignment: AlignmentGeometry.centerLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: AspectRatio(
+            aspectRatio: 1440/512,
+            child: FutureBuilder(
+              future: _future,
+              builder: (context, snapshot) {
+                if (!snapshot.hasData || snapshot.data == null) {
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Shimmer(
+                      child: Container(
+                        color: Theme.of(context).colorScheme.onInverseSurface,
+                      )
                     ),
-                  ),
-                  Positioned.fill(
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {
-                          Vibrate.tap();
-                          List<String> args = widget.appData.chickendexBannerOnTap!.split(" ");
-                          if (args[0] == "setTab") {
-                            widget.changePage(int.parse(args[1]));
-                          } else if (args[0] == "pushNamed") {
-                            Navigator.pushNamed(context, args[1]);
-                          } else if (args[0] == "pushReplacementNamed") {
-                            Navigator.pushReplacementNamed(context, args[1]);
-                          }
-                        },
+                  );
+                }
+            
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Image.memory(
+                          snapshot.data!,
+                          fit: BoxFit.cover,
+                        ),
                       ),
-                    )
+                      Positioned.fill(
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              Vibrate.tap();
+                              List<String> args = widget.appData.chickendexBannerOnTap!.split(" ");
+                              if (args[0] == "setTab") {
+                                widget.changePage(int.parse(args[1]));
+                              } else if (args[0] == "pushNamed") {
+                                Navigator.pushNamed(context, args[1]);
+                              } else if (args[0] == "pushReplacementNamed") {
+                                Navigator.pushReplacementNamed(context, args[1]);
+                              }
+                            },
+                          ),
+                        )
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            );
-          }
+                );
+              }
+            ),
+          ),
         ),
       ),
     );

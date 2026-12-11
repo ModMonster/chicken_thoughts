@@ -34,6 +34,7 @@ class _ChickendexHolidayViewState extends State<ChickendexHolidayView> {
     return AnimationLimiter(
       child: CustomScrollView(
         slivers: [
+          if (widget.banner != null) SliverToBoxAdapter(child: widget.banner),
           SliverToBoxAdapter(
             child: ListTile(
               title: Text("Holidays"),
