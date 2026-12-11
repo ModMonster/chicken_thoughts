@@ -9,7 +9,8 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 class ChickendexHolidayView extends StatefulWidget {
   final List<Season> seasons;
   final List<Holiday> holidays;
-  const ChickendexHolidayView({required this.seasons, required this.holidays, super.key});
+  final Widget? banner;
+  const ChickendexHolidayView({required this.seasons, required this.holidays, this.banner, super.key});
 
   @override
   State<ChickendexHolidayView> createState() => _ChickendexHolidayViewState();
@@ -30,36 +31,36 @@ class _ChickendexHolidayViewState extends State<ChickendexHolidayView> {
   
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ListTile(
-          title: Text("Holidays"),
-          subtitle: Text(
-            "${getUnlockedCount()}/${widget.holidays.length} unlocked"
+    return AnimationLimiter(
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: ListTile(
+              title: Text("Holidays"),
+              subtitle: Text(
+                "${getUnlockedCount()}/${widget.holidays.length} unlocked"
+              ),
+            ),
           ),
-        ),
-        AnimationLimiter(
-          child: Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final double availableWidth = constraints.maxWidth;
-                const double size = 128.0;
-                final int crossAxisCount = (availableWidth / size).floor();
-            
-                return GridView.builder(
+          SliverLayoutBuilder(
+            builder: (context, constraints) {
+              final double availableWidth = constraints.crossAxisExtent;
+              const double size = 128.0;
+              final int crossAxisCount = (availableWidth / size).floor();
+          
+              return SliverPadding(
+                padding: const EdgeInsetsGeometry.all(8.0),
+                sliver: SliverGrid.builder(
                   itemCount: widget.holidays.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: crossAxisCount,
                     mainAxisSpacing: 8,
                     crossAxisSpacing: 8
                   ),
-                  padding: EdgeInsets.all(8),
                   itemBuilder: (context, inp) {
                     Holiday holiday = widget.holidays[inp];
                     bool locked = !Hive.box("chickendex").containsKey("holiday.${holiday.name}");
-            
+                          
                     // We haven't seen it yet; locked!
                     if (locked) {
                       return AnimationConfiguration.staggeredGrid(
@@ -91,12 +92,12 @@ class _ChickendexHolidayViewState extends State<ChickendexHolidayView> {
                       )
                     );
                   }
-                );
-              }
-            ),
+                ),
+              );
+            }
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

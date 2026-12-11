@@ -123,22 +123,16 @@ class _ChickendexViewState extends State<ChickendexView> {
                 )
               ];
             },
-            body: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (widget.appData.chickendexBannerImage != null) ChickendexBanner(widget.appData, (page) => setState(() { _currentPage = page; })),
-                Expanded(child:
-                  _currentPage < seasons.length ? ChickendexSeasonView(
-                    key: ValueKey(_currentPage),
-                    seasons[_currentPage],
-                    seasons: seasons,
-                    holidays: snapshot.data![1] as List<Holiday>,
-                  ) : ChickendexHolidayView(
-                    seasons: seasons,
-                    holidays: snapshot.data![1] as List<Holiday>,
-                  ),
-                )
-              ]
+            body: _currentPage < seasons.length ? ChickendexSeasonView(
+              key: ValueKey(_currentPage),
+              seasons[_currentPage],
+              seasons: seasons,
+              holidays: snapshot.data![1] as List<Holiday>,
+              banner: widget.appData.chickendexBannerImage != null? ChickendexBanner(widget.appData, (page) => setState(() { _currentPage = page; })) : null,
+            ) : ChickendexHolidayView(
+              seasons: seasons,
+              holidays: snapshot.data![1] as List<Holiday>,
+              banner: widget.appData.chickendexBannerImage != null? ChickendexBanner(widget.appData, (page) => setState(() { _currentPage = page; })) : null,
             )
           );
         }

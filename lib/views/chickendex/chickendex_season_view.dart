@@ -10,7 +10,8 @@ class ChickendexSeasonView extends StatefulWidget {
   final Season season;
   final List<Season> seasons;
   final List<Holiday> holidays;
-  const ChickendexSeasonView(this.season, {required this.seasons, required this.holidays, super.key});
+  final Widget? banner;
+  const ChickendexSeasonView(this.season, {required this.seasons, required this.holidays, this.banner, super.key});
 
   @override
   State<ChickendexSeasonView> createState() => _ChickendexSeasonViewState();
@@ -31,37 +32,38 @@ class _ChickendexSeasonViewState extends State<ChickendexSeasonView> {
   
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ListTile(
-          title: Text(widget.season.displayName ?? "Normal"),
-          subtitle: Text(
-            "${getUnlockedCount(widget.season.imagePrefix)}/${widget.season.imageCount} unlocked"
+    return AnimationLimiter(
+      child: CustomScrollView(
+        slivers: [
+          if (widget.banner != null) SliverToBoxAdapter(child: widget.banner),
+          SliverToBoxAdapter(
+            child: ListTile(
+              title: Text(widget.season.displayName ?? "Normal"),
+              subtitle: Text(
+                "${getUnlockedCount(widget.season.imagePrefix)}/${widget.season.imageCount} unlocked"
+              ),
+            ),
           ),
-        ),
-        AnimationLimiter(
-          child: Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final double availableWidth = constraints.maxWidth;
-                const double size = 96.0;
-                final int crossAxisCount = (availableWidth / size).floor();
-            
-                return GridView.builder(
+          SliverLayoutBuilder(
+            builder: (context, constraints) {
+              final double availableWidth = constraints.crossAxisExtent;
+              const double size = 96.0;
+              final int crossAxisCount = (availableWidth / size).floor();
+          
+              return SliverPadding(
+                padding: const EdgeInsets.all(8.0),
+                sliver: SliverGrid.builder(
                   itemCount: widget.season.imageCount,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: crossAxisCount,
                     mainAxisSpacing: 8,
                     crossAxisSpacing: 8
                   ),
-                  padding: EdgeInsets.all(8),
                   itemBuilder: (context, inp) {
                     int index = inp + 1;
                     String imageId = "${widget.season.imagePrefix != null ? ("season.${widget.season.imagePrefix}.") : ""}$index";
                     bool locked = !Hive.box("chickendex").containsKey(imageId);
-            
+                          
                     // We haven't seen it yet; locked!
                     if (locked) {
                       return AnimationConfiguration.staggeredGrid(
@@ -93,12 +95,12 @@ class _ChickendexSeasonViewState extends State<ChickendexSeasonView> {
                       )
                     );
                   }
-                );
-              }
-            ),
+                ),
+              );
+            }
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
