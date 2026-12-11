@@ -22,7 +22,7 @@ class _ChickendexSeasonViewState extends State<ChickendexSeasonView> {
     final Box box = Hive.box("chickendex");
     for (String id in box.keys) {
       List<String> split = id.split(".");
-      if ((split.length == 1 && prefix == null) || split[0] == prefix) {
+      if ((split.length == 1 && prefix == null) || (split.length >= 2 && split[1] == prefix)) {
         count++;
       }
     }
